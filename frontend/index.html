@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow – Task Management Dashboard</title>
+  <!-- Clean modern font with system fallbacks if offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!--
+    Pure CSS checkbox toggle for the mobile sidebar drawer.
+    This lets the menu open/close on mobile even before Day 2 JavaScript is added.
+  -->
+  <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" aria-label="Toggle navigation menu" />
+
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+    <aside class="sidebar" aria-label="Primary Sidebar Navigation">
+      <div class="sidebar-brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">TaskFlow</span>
+          <span class="brand-tagline">Task Manager</span>
+        </div>
+        <label for="sidebar-toggle" class="sidebar-close-btn" aria-label="Close navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </label>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-group-label">Workspace</p>
+        <ul class="nav-list">
+          <li>
+            <a href="#dashboard-top" class="nav-link active" data-filter="all">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+              </svg>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#tasks-section" class="nav-link" data-filter="all">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <line x1="3" y1="6" x2="3.01" y2="6" />
+                <line x1="3" y1="12" x2="3.01" y2="12" />
+                <line x1="3" y1="18" x2="3.01" y2="18" />
+              </svg>
+              <span>All Tasks</span>
+              <span class="nav-badge" id="nav-total-count">4</span>
+            </a>
+          </li>
+          <li>
+            <a href="#tasks-section" class="nav-link" data-filter="Pending">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>Pending</span>
+              <span class="nav-badge nav-badge-pending" id="nav-pending-count">2</span>
+            </a>
+          </li>
+          <li>
+            <a href="#tasks-section" class="nav-link" data-filter="Completed">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              <span>Completed</span>
+              <span class="nav-badge nav-badge-completed" id="nav-completed-count">2</span>
+            </a>
+          </li>
+        </ul>
+
+        <p class="nav-group-label">Actions</p>
+        <ul class="nav-list">
+          <li>
+            <a href="#task-form-section" class="nav-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="16" />
+                <line x1="8" y1="12" x2="16" y2="12" />
+              </svg>
+              <span>Add New Task</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Week 1 • Day 1 UI Preview</span>
+        </div>
+        <p class="footer-note">Full Stack CRUD Project</p>
+      </div>
+    </aside>
+
+    <!-- Clickable backdrop to close sidebar drawer on mobile -->
+    <label for="sidebar-toggle" class="sidebar-backdrop" aria-hidden="true"></label>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="main-wrapper" id="dashboard-top">
+      <!-- Top Mobile Bar (visible on small screens) -->
+      <div class="mobile-topbar">
+        <label for="sidebar-toggle" class="menu-toggle-btn" aria-label="Open navigation menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </label>
+        <span class="mobile-brand">TaskFlow</span>
+        <a href="#task-form-section" class="btn btn-primary btn-sm">+ Task</a>
+      </div>
+
+      <main class="main-content">
+        <!-- Dashboard Header -->
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Task Dashboard</h1>
+            <p class="page-subtitle">Organize, prioritize, and track your daily tasks in one place.</p>
+          </div>
+          <a href="#task-form-section" id="add-task-btn" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Add Task</span>
+          </a>
+        </header>
+
+        <!-- Stats Summary Row -->
+        <section class="stats-grid" aria-label="Task Summary Counters">
+          <article class="stat-card">
+            <div class="stat-info">
+              <span class="stat-label">Total Tasks</span>
+              <strong class="stat-value" id="total-tasks-count">4</strong>
+              <span class="stat-meta">All tasks in workspace</span>
+            </div>
+            <div class="stat-icon stat-icon-total" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                <line x1="9" y1="12" x2="15" y2="12" />
+                <line x1="9" y1="16" x2="13" y2="16" />
+              </svg>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-info">
+              <span class="stat-label">Pending Tasks</span>
+              <strong class="stat-value" id="pending-tasks-count">2</strong>
+              <span class="stat-meta">Needs your attention</span>
+            </div>
+            <div class="stat-icon stat-icon-pending" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-info">
+              <span class="stat-label">Completed Tasks</span>
+              <strong class="stat-value" id="completed-tasks-count">2</strong>
+              <span class="stat-meta">Finished successfully</span>
+            </div>
+            <div class="stat-icon stat-icon-completed" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </div>
+          </article>
+        </section>
+
+        <!-- Two-Column Workspace: Task List + Task Form -->
+        <div class="workspace-grid">
+          <!-- LEFT COLUMN: Search, Filter & Task List -->
+          <section class="panel tasks-panel" id="tasks-section" aria-labelledby="tasks-heading">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" id="tasks-heading">Your Tasks</h2>
+                <p class="panel-subtitle">Sample static preview cards for Day 1 (connected to JS on Day 2 &amp; MongoDB on Day 4).</p>
+              </div>
+              <span class="result-pill" id="result-count">4 tasks</span>
+            </div>
+
+            <!-- Search & Filter Toolbar -->
+            <div class="toolbar">
+              <div class="search-field">
+                <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  type="search"
+                  id="search-input"
+                  class="form-control search-input"
+                  placeholder="Search tasks by title or description..."
+                  aria-label="Search tasks"
+                />
+              </div>
+
+              <div class="filter-field">
+                <label for="status-filter" class="sr-only">Filter by status</label>
+                <select id="status-filter" class="form-control filter-select" aria-label="Filter tasks by status">
+                  <option value="all">All Status</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Loading State (Hidden by default; shown during API calls on Day 4) -->
+            <div class="state-card" id="loading-state" hidden aria-live="polite">
+              <div class="spinner" aria-hidden="true"></div>
+              <h3 class="state-title">Loading tasks...</h3>
+              <p class="state-text">Fetching the latest tasks from the server.</p>
+            </div>
+
+            <!-- Empty State (Hidden by default; shown when no tasks match on Day 2/4) -->
+            <div class="state-card" id="empty-state" hidden>
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="9" y1="15" x2="15" y2="15" />
+                </svg>
+              </div>
+              <h3 class="state-title">No tasks found</h3>
+              <p class="state-text">Try adjusting your search or filter, or add a new task using the form.</p>
+            </div>
+
+            <!-- Task Cards List -->
+            <div class="task-list" id="task-list">
+              <!-- Sample Task Card 1 -->
+              <article class="task-card" data-task-id="sample-1">
+                <div class="task-card-top">
+                  <div class="task-badges">
+                    <span class="badge priority-high">
+                      <span class="badge-dot"></span>
+                      High Priority
+                    </span>
+                    <span class="badge status-pending">Pending</span>
+                  </div>
+                  <span class="task-due">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    Due: Jan 02, 2027
+                  </span>
+                </div>
+
+                <div class="task-body">
+                  <h3 class="task-title">Build Express REST API endpoints</h3>
+                  <p class="task-description">
+                    Set up Express Router and implement GET, POST, PUT, and DELETE routes for task management.
+                  </p>
+                </div>
+
+                <div class="task-card-footer">
+                  <span class="task-created">Created Dec 30, 2026</span>
+                  <div class="task-actions">
+                    <button type="button" class="btn btn-soft btn-sm" data-action="toggle-status">
+                      Mark Done
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" data-action="edit">
+                      Edit
+                    </button>
+                    <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Sample Task Card 2 -->
+              <article class="task-card" data-task-id="sample-2">
+                <div class="task-card-top">
+                  <div class="task-badges">
+                    <span class="badge priority-medium">
+                      <span class="badge-dot"></span>
+                      Medium Priority
+                    </span>
+                    <span class="badge status-pending">Pending</span>
+                  </div>
+                  <span class="task-due">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    Due: Jan 03, 2027
+                  </span>
+                </div>
+
+                <div class="task-body">
+                  <h3 class="task-title">Add search and status filtering</h3>
+                  <p class="task-description">
+                    Filter visible task cards dynamically by keyword and Pending/Completed status using Vanilla JavaScript.
+                  </p>
+                </div>
+
+                <div class="task-card-footer">
+                  <span class="task-created">Created Dec 30, 2026</span>
+                  <div class="task-actions">
+                    <button type="button" class="btn btn-soft btn-sm" data-action="toggle-status">
+                      Mark Done
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" data-action="edit">
+                      Edit
+                    </button>
+                    <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Sample Task Card 3 (Completed) -->
+              <article class="task-card is-completed" data-task-id="sample-3">
+                <div class="task-card-top">
+                  <div class="task-badges">
+                    <span class="badge priority-high">
+                      <span class="badge-dot"></span>
+                      High Priority
+                    </span>
+                    <span class="badge status-completed">Completed</span>
+                  </div>
+                  <span class="task-due">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    Due: Dec 30, 2026
+                  </span>
+                </div>
+
+                <div class="task-body">
+                  <h3 class="task-title">Design responsive dashboard layout</h3>
+                  <p class="task-description">
+                    Create clean HTML5 structure and modern CSS3 styling with sidebar, summary cards, and task form.
+                  </p>
+                </div>
+
+                <div class="task-card-footer">
+                  <span class="task-created">Created Dec 30, 2026</span>
+                  <div class="task-actions">
+                    <button type="button" class="btn btn-soft btn-sm" data-action="toggle-status">
+                      Reopen
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" data-action="edit">
+                      Edit
+                    </button>
+                    <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Sample Task Card 4 (Completed) -->
+              <article class="task-card is-completed" data-task-id="sample-4">
+                <div class="task-card-top">
+                  <div class="task-badges">
+                    <span class="badge priority-low">
+                      <span class="badge-dot"></span>
+                      Low Priority
+                    </span>
+                    <span class="badge status-completed">Completed</span>
+                  </div>
+                  <span class="task-due">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    Due: Dec 30, 2026
+                  </span>
+                </div>
+
+                <div class="task-body">
+                  <h3 class="task-title">Initialize Git repository and folders</h3>
+                  <p class="task-description">
+                    Organize frontend and backend directories and configure .gitignore to protect secrets and node_modules.
+                  </p>
+                </div>
+
+                <div class="task-card-footer">
+                  <span class="task-created">Created Dec 30, 2026</span>
+                  <div class="task-actions">
+                    <button type="button" class="btn btn-soft btn-sm" data-action="toggle-status">
+                      Reopen
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" data-action="edit">
+                      Edit
+                    </button>
+                    <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- RIGHT COLUMN: Task Creation / Edit Form -->
+          <section class="panel form-panel" id="task-form-section" aria-labelledby="form-heading">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" id="form-heading">Create New Task</h2>
+                <p class="panel-subtitle" id="form-subtitle">Fill in the details below to add a task.</p>
+              </div>
+            </div>
+
+            <form id="task-form" class="task-form" novalidate>
+              <!-- Hidden field used when editing an existing task (Day 2/4) -->
+              <input type="hidden" id="task-id" name="taskId" value="" />
+
+              <!-- Title (Required) -->
+              <div class="form-group">
+                <label for="task-title" class="form-label">
+                  Task Title <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="task-title"
+                  name="title"
+                  class="form-control"
+                  placeholder="e.g., Connect MongoDB Atlas"
+                  maxlength="100"
+                  required
+                />
+                <small class="error-message" id="title-error" role="alert"></small>
+              </div>
+
+              <!-- Description -->
+              <div class="form-group">
+                <label for="task-description" class="form-label">Description</label>
+                <textarea
+                  id="task-description"
+                  name="description"
+                  class="form-control form-textarea"
+                  rows="4"
+                  placeholder="Add notes, requirements, or steps for this task..."
+                  maxlength="500"
+                ></textarea>
+                <small class="error-message" id="description-error" role="alert"></small>
+              </div>
+
+              <!-- Priority & Status Side by Side -->
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="task-priority" class="form-label">Priority</label>
+                  <select id="task-priority" name="priority" class="form-control">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="task-status" class="form-label">Status</label>
+                  <select id="task-status" name="status" class="form-control">
+                    <option value="Pending" selected>Pending</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Due Date -->
+              <div class="form-group">
+                <label for="task-due-date" class="form-label">Due Date</label>
+                <input
+                  type="date"
+                  id="task-due-date"
+                  name="dueDate"
+                  class="form-control"
+                />
+                <small class="error-message" id="due-date-error" role="alert"></small>
+              </div>
+
+              <!-- Form Actions -->
+              <div class="form-actions">
+                <button type="submit" id="submit-task-btn" class="btn btn-primary btn-block">
+                  Save Task
+                </button>
+                <button type="button" id="cancel-edit-btn" class="btn btn-outline btn-block" hidden>
+                  Cancel Edit
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE CONFIRMATION MODAL ==================== -->
+  <!-- Hidden by default; Day 2 JavaScript opens this before deleting a task -->
+  <div class="modal-backdrop" id="delete-modal" hidden role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          <path d="M10 11v6" />
+          <path d="M14 11v6" />
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+        </svg>
+      </div>
+      <h3 class="modal-title" id="delete-modal-title">Delete this task?</h3>
+      <p class="modal-text">
+        This action cannot be undone. The task <strong id="delete-task-name">"Task Name"</strong> will be permanently removed.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-delete-btn" class="btn btn-outline">Cancel</button>
+        <button type="button" id="confirm-delete-btn" class="btn btn-danger">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <!-- Success and error messages will be injected here on Day 2 & Day 4 -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
