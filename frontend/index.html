@@ -110,7 +110,7 @@
       <div class="sidebar-footer">
         <div class="status-pill">
           <span class="status-dot" aria-hidden="true"></span>
-          <span>Week 1 • Day 1 UI Preview</span>
+          <span>Week 1 • Day 2 Frontend JS</span>
         </div>
         <p class="footer-note">Full Stack CRUD Project</p>
       </div>
@@ -204,9 +204,9 @@
             <div class="panel-header">
               <div>
                 <h2 class="panel-title" id="tasks-heading">Your Tasks</h2>
-                <p class="panel-subtitle">Sample static preview cards for Day 1 (connected to JS on Day 2 &amp; MongoDB on Day 4).</p>
+                <p class="panel-subtitle">Manage, search, and filter tasks live (MongoDB persistence arrives on Day 4).</p>
               </div>
-              <span class="result-pill" id="result-count">4 tasks</span>
+              <span class="result-pill" id="result-count">0 tasks</span>
             </div>
 
             <!-- Search & Filter Toolbar -->
@@ -242,197 +242,24 @@
               <p class="state-text">Fetching the latest tasks from the server.</p>
             </div>
 
-            <!-- Empty State (Hidden by default; shown when no tasks match on Day 2/4) -->
+            <!-- Empty State (Shown dynamically when no tasks match) -->
             <div class="state-card" id="empty-state" hidden>
               <div class="empty-icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                   <polyline points="14 2 14 8 20 8" />
                   <line x1="9" y1="15" x2="15" y2="15" />
                 </svg>
               </div>
-              <h3 class="state-title">No tasks found</h3>
-              <p class="state-text">Try adjusting your search or filter, or add a new task using the form.</p>
+              <h3 class="state-title" id="empty-state-title">No tasks found</h3>
+              <p class="state-text" id="empty-state-text">Try adjusting your search or filter, or add a new task using the form.</p>
+              <button type="button" id="clear-filters-btn" class="btn btn-outline btn-sm" hidden>
+                Clear Filters
+              </button>
             </div>
 
-            <!-- Task Cards List -->
-            <div class="task-list" id="task-list">
-              <!-- Sample Task Card 1 -->
-              <article class="task-card" data-task-id="sample-1">
-                <div class="task-card-top">
-                  <div class="task-badges">
-                    <span class="badge priority-high">
-                      <span class="badge-dot"></span>
-                      High Priority
-                    </span>
-                    <span class="badge status-pending">Pending</span>
-                  </div>
-                  <span class="task-due">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    Due: Jan 02, 2027
-                  </span>
-                </div>
-
-                <div class="task-body">
-                  <h3 class="task-title">Build Express REST API endpoints</h3>
-                  <p class="task-description">
-                    Set up Express Router and implement GET, POST, PUT, and DELETE routes for task management.
-                  </p>
-                </div>
-
-                <div class="task-card-footer">
-                  <span class="task-created">Created Dec 30, 2026</span>
-                  <div class="task-actions">
-                    <button type="button" class="btn btn-soft btn-sm" data-action="toggle-status">
-                      Mark Done
-                    </button>
-                    <button type="button" class="btn btn-outline btn-sm" data-action="edit">
-                      Edit
-                    </button>
-                    <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete">
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Sample Task Card 2 -->
-              <article class="task-card" data-task-id="sample-2">
-                <div class="task-card-top">
-                  <div class="task-badges">
-                    <span class="badge priority-medium">
-                      <span class="badge-dot"></span>
-                      Medium Priority
-                    </span>
-                    <span class="badge status-pending">Pending</span>
-                  </div>
-                  <span class="task-due">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    Due: Jan 03, 2027
-                  </span>
-                </div>
-
-                <div class="task-body">
-                  <h3 class="task-title">Add search and status filtering</h3>
-                  <p class="task-description">
-                    Filter visible task cards dynamically by keyword and Pending/Completed status using Vanilla JavaScript.
-                  </p>
-                </div>
-
-                <div class="task-card-footer">
-                  <span class="task-created">Created Dec 30, 2026</span>
-                  <div class="task-actions">
-                    <button type="button" class="btn btn-soft btn-sm" data-action="toggle-status">
-                      Mark Done
-                    </button>
-                    <button type="button" class="btn btn-outline btn-sm" data-action="edit">
-                      Edit
-                    </button>
-                    <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete">
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Sample Task Card 3 (Completed) -->
-              <article class="task-card is-completed" data-task-id="sample-3">
-                <div class="task-card-top">
-                  <div class="task-badges">
-                    <span class="badge priority-high">
-                      <span class="badge-dot"></span>
-                      High Priority
-                    </span>
-                    <span class="badge status-completed">Completed</span>
-                  </div>
-                  <span class="task-due">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    Due: Dec 30, 2026
-                  </span>
-                </div>
-
-                <div class="task-body">
-                  <h3 class="task-title">Design responsive dashboard layout</h3>
-                  <p class="task-description">
-                    Create clean HTML5 structure and modern CSS3 styling with sidebar, summary cards, and task form.
-                  </p>
-                </div>
-
-                <div class="task-card-footer">
-                  <span class="task-created">Created Dec 30, 2026</span>
-                  <div class="task-actions">
-                    <button type="button" class="btn btn-soft btn-sm" data-action="toggle-status">
-                      Reopen
-                    </button>
-                    <button type="button" class="btn btn-outline btn-sm" data-action="edit">
-                      Edit
-                    </button>
-                    <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete">
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Sample Task Card 4 (Completed) -->
-              <article class="task-card is-completed" data-task-id="sample-4">
-                <div class="task-card-top">
-                  <div class="task-badges">
-                    <span class="badge priority-low">
-                      <span class="badge-dot"></span>
-                      Low Priority
-                    </span>
-                    <span class="badge status-completed">Completed</span>
-                  </div>
-                  <span class="task-due">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    Due: Dec 30, 2026
-                  </span>
-                </div>
-
-                <div class="task-body">
-                  <h3 class="task-title">Initialize Git repository and folders</h3>
-                  <p class="task-description">
-                    Organize frontend and backend directories and configure .gitignore to protect secrets and node_modules.
-                  </p>
-                </div>
-
-                <div class="task-card-footer">
-                  <span class="task-created">Created Dec 30, 2026</span>
-                  <div class="task-actions">
-                    <button type="button" class="btn btn-soft btn-sm" data-action="toggle-status">
-                      Reopen
-                    </button>
-                    <button type="button" class="btn btn-outline btn-sm" data-action="edit">
-                      Edit
-                    </button>
-                    <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete">
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              </article>
-            </div>
+            <!-- Task Cards List (Rendered dynamically by frontend/js/script.js) -->
+            <div class="task-list" id="task-list"></div>
           </section>
 
           <!-- RIGHT COLUMN: Task Creation / Edit Form -->
