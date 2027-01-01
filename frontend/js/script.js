@@ -1,75 +1,37 @@
 /*
- * TaskFlow - Frontend JavaScript (Day 2)
- * --------------------------------------
- * Handles dynamic task rendering, Add/Edit/Delete UI interactions,
- * status toggling, live search, status filtering, sidebar sync,
- * form validation, delete confirmation modal, and toast notifications.
+ * TaskFlow - Frontend JavaScript (Day 4: Full-Stack Integration)
+ * --------------------------------------------------------------
+ * Connects the minimal light dashboard UI to the Express.js REST API
+ * and MongoDB database using the Fetch API.
  *
- * NOTE: Tasks are stored in a temporary in-memory JavaScript array for Day 2.
- * On Day 4, we will replace these in-memory actions with Fetch API calls
- * connected to the Express + MongoDB Atlas backend (no localStorage needed!).
+ * No localStorage is used as the database — MongoDB is the single
+ * source of truth for all tasks.
  */
 
 // ---------------------------------------------------------------------------
-// 1. Initial Sample Tasks (Replaced by GET /api/tasks on Day 4)
+// 1. API Configuration & Application State
 // ---------------------------------------------------------------------------
-let tasks = [
-  {
-    id: "task-1",
-    title: "Build Express REST API endpoints",
-    description:
-      "Set up Express Router and implement GET, POST, PUT, and DELETE routes for task management.",
-    priority: "High",
-    status: "Pending",
-    dueDate: "2027-01-02",
-    createdAt: "2026-12-30T09:30:00.000Z",
-  },
-  {
-    id: "task-2",
-    title: "Test search and status filtering",
-    description:
-      "Verify that typing in the search bar and changing the status dropdown updates task cards immediately.",
-    priority: "Medium",
-    status: "Pending",
-    dueDate: "2027-01-03",
-    createdAt: "2026-12-30T10:15:00.000Z",
-  },
-  {
-    id: "task-3",
-    title: "Design minimal light dashboard UI",
-    description:
-      "Use warm paper neutrals and a muted pine accent for a calm, readable, and professional layout.",
-    priority: "High",
-    status: "Completed",
-    dueDate: "2026-12-31",
-    createdAt: "2026-12-30T08:00:00.000Z",
-  },
-  {
-    id: "task-4",
-    title: "Initialize Git repository and folders",
-    description:
-      "Organize frontend and backend directories and configure .gitignore to protect secrets and node_modules.",
-    priority: "Low",
-    status: "Completed",
-    dueDate: "2026-12-30",
-    createdAt: "2026-12-30T07:20:00.000Z",
-  },
-];
+const API_BASE_URL = "http://localhost:5000/api/tasks";
 
-// Tracks which task is currently pending deletion in the confirmation modal
+let tasks = [];
 let taskIdToDelete = null;
-
-// Simple counter for unique in-memory IDs until MongoDB ObjectIds arrive on Day 4
-let nextTempId = 5;
+let isSubmitting = false;
 
 // ---------------------------------------------------------------------------
 // 2. DOM Element References
 // ---------------------------------------------------------------------------
 const taskListEl = document.getElementById("task-list");
+const loadingStateEl = document.getElementById("loading-state");
+const errorStateEl = document.getElementById("error-state");
+const errorStateTextEl = document.getElementById("error-state-text");
+const retryLoadBtn = document.getElementById("retry-load-btn");
 const emptyStateEl = document.getElementById("empty-state");
 const emptyStateTitleEl = document.getElementById("empty-state-title");
 const emptyStateTextEl = document.getElementById("empty-state-text");
 const clearFiltersBtn = document.getElementById("clear-filters-btn");
+
+const apiStatusDotEl = document.getElementById("api-status-dot");
+const apiStatusTextEl = document.getElementById("api-status-text");
 
 const totalCountEl = document.getElementById("total-tasks-count");
 const pendingCountEl = document.getElementById("pending-tasks-count");
@@ -110,25 +72,87 @@ const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
 const toastContainer = document.getElementById("toast-container");
 
 // ---------------------------------------------------------------------------
-// 3. Helper Functions (Formatting, Security & Notifications)
+// 3. Helper Functions (API, Formatting, Security & Notifications)
 // ---------------------------------------------------------------------------
+
+/**
+ * Reusable Fetch API wrapper that handles JSON parsing and HTTP errors.
+ */
+async function apiRequest(url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (options.body && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  let response;
+  try {
+    response = await fetch(url, { ...options, headers });
+  } catch (networkError) {
+    throw new Error(
+      "Cannot reach the backend server. Start it with 'npm run dev' inside backend/."
+    );
+  }
+
+  let payload = {};
+  try {
+    payload = await response.json();
+  } catch (parseError) {
+    payload = {};
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      payload.message || `Request failed with status ${response.status}.`
+    );
+  }
+
+  return payload;
+}
+
+/**
+ * Updates the small status pill in the sidebar footer.
+ */
+function setApiConnectionStatus(isOnline) {
+  if (!apiStatusDotEl || !apiStatusTextEl) return;
+  apiStatusDotEl.classList.toggle("is-offline", !isOnline);
+  apiStatusTextEl.textContent = isOnline
+    ? "API Connected • MongoDB"
+    : "API Offline • Check Server";
+}
 
 /**
  * Escapes HTML special characters so user-entered text can never inject scripts (XSS protection).
  */
 function escapeHtml(text) {
   const div = document.createElement("div");
-  div.textContent = text;
+  div.textContent = String(text ?? "");
   return div.innerHTML;
 }
 
 /**
- * Formats a YYYY-MM-DD date string into a readable format like "Jan 02, 2027".
+ * Safely extracts "YYYY-MM-DD" from an ISO date string returned by MongoDB.
+ * Slicing the date part avoids timezone shifts when showing or editing due dates.
  */
-function formatDueDate(dateString) {
-  if (!dateString) return "No due date";
-  const parsed = new Date(`${dateString}T00:00:00`);
+function extractDateInputValue(dateValue) {
+  if (!dateValue) return "";
+  if (typeof dateValue === "string") {
+    return dateValue.slice(0, 10);
+  }
+  const parsed = new Date(dateValue);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toISOString().slice(0, 10);
+}
+
+/**
+ * Formats a date value into a readable label like "Jan 02, 2027".
+ */
+function formatDueDate(dateValue) {
+  const datePart = extractDateInputValue(dateValue);
+  if (!datePart) return "No due date";
+
+  const parsed = new Date(`${datePart}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return "Invalid date";
+
   return parsed.toLocaleDateString("en-US", {
     month: "short",
     day: "2-digit",
@@ -163,7 +187,17 @@ function showToast(message, type = "success") {
     toast.style.transform = "translateY(8px)";
     toast.style.transition = "opacity 0.2s ease, transform 0.2s ease";
     window.setTimeout(() => toast.remove(), 220);
-  }, 3000);
+  }, 3200);
+}
+
+/**
+ * Controls which main panel state is visible: loading, error, empty, or task list.
+ */
+function setPanelState(state) {
+  loadingStateEl.hidden = state !== "loading";
+  errorStateEl.hidden = state !== "error";
+  emptyStateEl.hidden = state !== "empty";
+  taskListEl.hidden = state !== "list";
 }
 
 // ---------------------------------------------------------------------------
@@ -208,11 +242,12 @@ function getFilteredTasks() {
 }
 
 /**
- * Builds the HTML markup for one task card.
+ * Builds the HTML markup for one task card using MongoDB's "_id".
  */
 function createTaskCardMarkup(task) {
   const isCompleted = task.status === "Completed";
-  const priorityClass = `priority-${task.priority.toLowerCase()}`;
+  const priority = task.priority || "Medium";
+  const priorityClass = `priority-${priority.toLowerCase()}`;
   const statusClass = isCompleted ? "status-completed" : "status-pending";
   const safeTitle = escapeHtml(task.title);
   const safeDescription = task.description
@@ -223,12 +258,12 @@ function createTaskCardMarkup(task) {
     : "task-description is-empty";
 
   return `
-    <article class="task-card ${isCompleted ? "is-completed" : ""}" data-task-id="${escapeHtml(task.id)}">
+    <article class="task-card ${isCompleted ? "is-completed" : ""}" data-task-id="${escapeHtml(task._id)}">
       <div class="task-card-top">
         <div class="task-badges">
           <span class="badge ${priorityClass}">
             <span class="badge-dot"></span>
-            ${escapeHtml(task.priority)} Priority
+            ${escapeHtml(priority)} Priority
           </span>
           <span class="badge ${statusClass}">${escapeHtml(task.status)}</span>
         </div>
@@ -280,12 +315,12 @@ function renderTasks() {
 
   if (filtered.length === 0) {
     taskListEl.innerHTML = "";
-    emptyStateEl.hidden = false;
+    setPanelState("empty");
 
     if (tasks.length === 0) {
       emptyStateTitleEl.textContent = "No tasks yet";
       emptyStateTextEl.textContent =
-        "Your workspace is clean. Add your first task using the form to get started.";
+        "Your database is ready. Add your first task using the form to save it in MongoDB.";
       clearFiltersBtn.hidden = true;
     } else if (hasActiveFilters) {
       emptyStateTitleEl.textContent = "No matching tasks";
@@ -296,8 +331,8 @@ function renderTasks() {
     return;
   }
 
-  emptyStateEl.hidden = true;
   taskListEl.innerHTML = filtered.map(createTaskCardMarkup).join("");
+  setPanelState("list");
 }
 
 /**
@@ -308,14 +343,16 @@ function syncSidebarActiveState(filterValue) {
     const linkFilter = link.dataset.filter;
     if (!linkFilter) return;
 
-    const isMatch = linkFilter === filterValue;
-    link.classList.toggle("active", isMatch);
+    link.classList.toggle("active", linkFilter === filterValue);
   });
 
-  // Avoid highlighting both "Dashboard" and "All Tasks" simultaneously
   if (filterValue === "all") {
-    const dashboardLink = document.querySelector('.nav-link[href="#dashboard-top"]');
-    const allTasksLink = document.querySelector('.nav-link[href="#tasks-section"][data-filter="all"]');
+    const dashboardLink = document.querySelector(
+      '.nav-link[href="#dashboard-top"]'
+    );
+    const allTasksLink = document.querySelector(
+      '.nav-link[href="#tasks-section"][data-filter="all"]'
+    );
     if (dashboardLink && allTasksLink) {
       dashboardLink.classList.add("active");
       allTasksLink.classList.remove("active");
@@ -327,9 +364,6 @@ function syncSidebarActiveState(filterValue) {
 // 5. Form Validation & Edit Mode
 // ---------------------------------------------------------------------------
 
-/**
- * Clears all inline validation error messages and red border styles.
- */
 function clearValidationErrors() {
   titleErrorEl.textContent = "";
   descriptionErrorEl.textContent = "";
@@ -340,10 +374,6 @@ function clearValidationErrors() {
   dueDateInput.classList.remove("is-invalid");
 }
 
-/**
- * Validates form inputs before creating or updating a task.
- * Returns true when valid, false when there are errors.
- */
 function validateForm() {
   clearValidationErrors();
   let isValid = true;
@@ -385,9 +415,18 @@ function validateForm() {
   return isValid;
 }
 
-/**
- * Switches the form into Create mode and clears all inputs.
- */
+function setFormBusy(busy, editingId = "") {
+  isSubmitting = busy;
+  submitTaskBtn.disabled = busy;
+  cancelEditBtn.disabled = busy;
+
+  if (busy) {
+    submitTaskBtn.textContent = editingId ? "Updating..." : "Saving...";
+  } else {
+    submitTaskBtn.textContent = taskIdInput.value ? "Update Task" : "Save Task";
+  }
+}
+
 function resetFormToCreateMode() {
   taskForm.reset();
   taskIdInput.value = "";
@@ -402,20 +441,17 @@ function resetFormToCreateMode() {
   cancelEditBtn.hidden = true;
 }
 
-/**
- * Loads an existing task into the form so the user can edit it.
- */
 function startEditTask(taskId) {
-  const task = tasks.find((item) => item.id === taskId);
+  const task = tasks.find((item) => item._id === taskId);
   if (!task) return;
 
   clearValidationErrors();
-  taskIdInput.value = task.id;
+  taskIdInput.value = task._id;
   titleInput.value = task.title;
-  descriptionInput.value = task.description;
-  priorityInput.value = task.priority;
-  statusInput.value = task.status;
-  dueDateInput.value = task.dueDate || "";
+  descriptionInput.value = task.description || "";
+  priorityInput.value = task.priority || "Medium";
+  statusInput.value = task.status || "Pending";
+  dueDateInput.value = extractDateInputValue(task.dueDate);
 
   formPanelEl.classList.add("is-editing");
   formHeadingEl.textContent = "Edit Task";
@@ -428,11 +464,36 @@ function startEditTask(taskId) {
 }
 
 // ---------------------------------------------------------------------------
-// 6. Task CRUD Handlers (In-Memory for Day 2; Fetch API on Day 4)
+// 6. Backend CRUD Operations (Fetch API -> Express -> MongoDB)
 // ---------------------------------------------------------------------------
 
-function handleFormSubmit(event) {
+/**
+ * READ: Fetch all tasks from MongoDB via GET /api/tasks.
+ */
+async function loadTasks({ showLoader = true } = {}) {
+  if (showLoader) {
+    setPanelState("loading");
+  }
+
+  try {
+    const result = await apiRequest(API_BASE_URL);
+    tasks = Array.isArray(result.data) ? result.data : [];
+    setApiConnectionStatus(true);
+    renderTasks();
+  } catch (error) {
+    setApiConnectionStatus(false);
+    errorStateTextEl.textContent = error.message;
+    setPanelState("error");
+    showToast(error.message, "error");
+  }
+}
+
+/**
+ * CREATE / UPDATE: Submit form data using POST /api/tasks or PUT /api/tasks/:id.
+ */
+async function handleFormSubmit(event) {
   event.preventDefault();
+  if (isSubmitting) return;
 
   if (!validateForm()) {
     showToast("Please fix the highlighted form errors.", "error");
@@ -445,50 +506,71 @@ function handleFormSubmit(event) {
     description: descriptionInput.value.trim(),
     priority: priorityInput.value,
     status: statusInput.value,
-    dueDate: dueDateInput.value,
+    dueDate: dueDateInput.value || null,
   };
 
-  if (editingId) {
-    // Update existing task
-    const index = tasks.findIndex((item) => item.id === editingId);
-    if (index !== -1) {
-      tasks[index] = { ...tasks[index], ...taskData };
-      showToast("Task updated successfully.", "success");
-    }
-  } else {
-    // Create new task at the top of the list
-    const newTask = {
-      id: `task-${nextTempId++}`,
-      ...taskData,
-      createdAt: new Date().toISOString(),
-    };
-    tasks.unshift(newTask);
-    showToast("Task created successfully.", "success");
-  }
+  setFormBusy(true, editingId);
 
-  resetFormToCreateMode();
-  renderTasks();
+  try {
+    if (editingId) {
+      await apiRequest(`${API_BASE_URL}/${encodeURIComponent(editingId)}`, {
+        method: "PUT",
+        body: JSON.stringify(taskData),
+      });
+      showToast("Task updated successfully.", "success");
+    } else {
+      await apiRequest(API_BASE_URL, {
+        method: "POST",
+        body: JSON.stringify(taskData),
+      });
+      showToast("Task created successfully.", "success");
+    }
+
+    resetFormToCreateMode();
+    await loadTasks({ showLoader: false });
+  } catch (error) {
+    showToast(error.message, "error");
+  } finally {
+    setFormBusy(false, editingId);
+  }
 }
 
-function handleToggleStatus(taskId) {
-  const task = tasks.find((item) => item.id === taskId);
+/**
+ * UPDATE (Status Toggle): Flip Pending <-> Completed using PUT /api/tasks/:id.
+ */
+async function handleToggleStatus(taskId, buttonEl) {
+  const task = tasks.find((item) => item._id === taskId);
   if (!task) return;
 
-  task.status = task.status === "Pending" ? "Completed" : "Pending";
-  showToast(
-    task.status === "Completed"
-      ? "Task marked as completed."
-      : "Task reopened as pending.",
-    "success"
-  );
-  renderTasks();
+  const nextStatus = task.status === "Pending" ? "Completed" : "Pending";
+  const originalLabel = buttonEl.textContent;
+  buttonEl.disabled = true;
+  buttonEl.textContent = "Updating...";
+
+  try {
+    await apiRequest(`${API_BASE_URL}/${encodeURIComponent(taskId)}`, {
+      method: "PUT",
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    showToast(
+      nextStatus === "Completed"
+        ? "Task marked as completed."
+        : "Task reopened as pending.",
+      "success"
+    );
+    await loadTasks({ showLoader: false });
+  } catch (error) {
+    buttonEl.disabled = false;
+    buttonEl.textContent = originalLabel;
+    showToast(error.message, "error");
+  }
 }
 
 function openDeleteModal(taskId) {
-  const task = tasks.find((item) => item.id === taskId);
+  const task = tasks.find((item) => item._id === taskId);
   if (!task) return;
 
-  taskIdToDelete = task.id;
+  taskIdToDelete = task._id;
   deleteTaskNameEl.textContent = `"${task.title}"`;
   deleteModal.hidden = false;
   confirmDeleteBtn.focus();
@@ -497,33 +579,54 @@ function openDeleteModal(taskId) {
 function closeDeleteModal() {
   taskIdToDelete = null;
   deleteModal.hidden = true;
+  confirmDeleteBtn.disabled = false;
+  confirmDeleteBtn.textContent = "Yes, Delete";
+  cancelDeleteBtn.disabled = false;
 }
 
-function confirmDeleteTask() {
+/**
+ * DELETE: Permanently delete a task using DELETE /api/tasks/:id.
+ */
+async function confirmDeleteTask() {
   if (!taskIdToDelete) return;
 
-  tasks = tasks.filter((item) => item.id !== taskIdToDelete);
+  const idToRemove = taskIdToDelete;
+  confirmDeleteBtn.disabled = true;
+  cancelDeleteBtn.disabled = true;
+  confirmDeleteBtn.textContent = "Deleting...";
 
-  // If the user deleted the task they were currently editing, reset the form
-  if (taskIdInput.value === taskIdToDelete) {
-    resetFormToCreateMode();
+  try {
+    await apiRequest(`${API_BASE_URL}/${encodeURIComponent(idToRemove)}`, {
+      method: "DELETE",
+    });
+
+    if (taskIdInput.value === idToRemove) {
+      resetFormToCreateMode();
+    }
+
+    closeDeleteModal();
+    showToast("Task deleted successfully.", "success");
+    await loadTasks({ showLoader: false });
+  } catch (error) {
+    confirmDeleteBtn.disabled = false;
+    cancelDeleteBtn.disabled = false;
+    confirmDeleteBtn.textContent = "Yes, Delete";
+    showToast(error.message, "error");
   }
-
-  closeDeleteModal();
-  renderTasks();
-  showToast("Task deleted.", "success");
 }
 
 // ---------------------------------------------------------------------------
 // 7. Event Listeners
 // ---------------------------------------------------------------------------
 
-// Form submit & cancel edit
 taskForm.addEventListener("submit", handleFormSubmit);
+
 cancelEditBtn.addEventListener("click", () => {
   resetFormToCreateMode();
   showToast("Edit cancelled.", "success");
 });
+
+retryLoadBtn.addEventListener("click", () => loadTasks({ showLoader: true }));
 
 // Clear field errors immediately as the user corrects inputs
 titleInput.addEventListener("input", () => {
@@ -559,7 +662,7 @@ taskListEl.addEventListener("click", (event) => {
   const { action } = button.dataset;
 
   if (action === "toggle-status") {
-    handleToggleStatus(taskId);
+    handleToggleStatus(taskId, button);
   } else if (action === "edit") {
     startEditTask(taskId);
   } else if (action === "delete") {
@@ -568,9 +671,14 @@ taskListEl.addEventListener("click", (event) => {
 });
 
 // Live search & status filter
-searchInput.addEventListener("input", renderTasks);
+searchInput.addEventListener("input", () => {
+  if (!errorStateEl.hidden || !loadingStateEl.hidden) return;
+  renderTasks();
+});
+
 statusFilter.addEventListener("change", () => {
   syncSidebarActiveState(statusFilter.value);
+  if (!errorStateEl.hidden || !loadingStateEl.hidden) return;
   renderTasks();
 });
 
@@ -589,7 +697,9 @@ navLinks.forEach((link) => {
       statusFilter.value = filterValue;
       navLinks.forEach((item) => item.classList.remove("active"));
       link.classList.add("active");
-      renderTasks();
+      if (errorStateEl.hidden && loadingStateEl.hidden) {
+        renderTasks();
+      }
     }
 
     if (link.getAttribute("href") === "#task-form-section") {
@@ -597,14 +707,12 @@ navLinks.forEach((link) => {
       window.setTimeout(() => titleInput.focus(), 150);
     }
 
-    // Close drawer automatically on mobile screens
     if (sidebarToggle) {
       sidebarToggle.checked = false;
     }
   });
 });
 
-// Header "Add Task" button focuses the title input neatly
 addTaskHeaderBtn.addEventListener("click", () => {
   resetFormToCreateMode();
   window.setTimeout(() => titleInput.focus(), 150);
@@ -615,18 +723,18 @@ cancelDeleteBtn.addEventListener("click", closeDeleteModal);
 confirmDeleteBtn.addEventListener("click", confirmDeleteTask);
 
 deleteModal.addEventListener("click", (event) => {
-  if (event.target === deleteModal) {
+  if (event.target === deleteModal && !confirmDeleteBtn.disabled) {
     closeDeleteModal();
   }
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !deleteModal.hidden) {
+  if (event.key === "Escape" && !deleteModal.hidden && !confirmDeleteBtn.disabled) {
     closeDeleteModal();
   }
 });
 
 // ---------------------------------------------------------------------------
-// 8. Initialize Dashboard on Page Load
+// 8. Initialize Dashboard from Backend API
 // ---------------------------------------------------------------------------
-renderTasks();
+loadTasks({ showLoader: true });

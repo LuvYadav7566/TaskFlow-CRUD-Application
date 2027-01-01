@@ -236,7 +236,7 @@ async function updateTask(req, res, next) {
     }
 
     const updatedTask = await Task.findByIdAndUpdate(id, updates, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
 

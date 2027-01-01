@@ -7,7 +7,7 @@ A clean, beginner-friendly Task Management System built with HTML5, CSS3, Vanill
 - [x] **Day 1:** Project initialization, folder structure, and responsive dashboard UI (HTML + CSS)
 - [x] **Day 2:** Frontend task management functionality (Vanilla JavaScript) + minimal light UI refresh
 - [x] **Day 3:** Backend Express REST API and MongoDB Atlas integration
-- [ ] **Day 4:** Full-stack Fetch API integration
+- [x] **Day 4:** Full-stack Fetch API integration
 - [ ] **Day 5:** Testing, bug fixes, screenshots, and final documentation
 
 ## Folder Structure

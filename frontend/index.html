@@ -67,7 +67,7 @@
                 <line x1="3" y1="18" x2="3.01" y2="18" />
               </svg>
               <span>All Tasks</span>
-              <span class="nav-badge" id="nav-total-count">4</span>
+              <span class="nav-badge" id="nav-total-count">0</span>
             </a>
           </li>
           <li>
@@ -77,7 +77,7 @@
                 <polyline points="12 6 12 12 16 14" />
               </svg>
               <span>Pending</span>
-              <span class="nav-badge nav-badge-pending" id="nav-pending-count">2</span>
+              <span class="nav-badge nav-badge-pending" id="nav-pending-count">0</span>
             </a>
           </li>
           <li>
@@ -87,7 +87,7 @@
                 <polyline points="22 4 12 14.01 9 11.01" />
               </svg>
               <span>Completed</span>
-              <span class="nav-badge nav-badge-completed" id="nav-completed-count">2</span>
+              <span class="nav-badge nav-badge-completed" id="nav-completed-count">0</span>
             </a>
           </li>
         </ul>
@@ -109,8 +109,8 @@
 
       <div class="sidebar-footer">
         <div class="status-pill">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>Week 1 • Day 2 Frontend JS</span>
+          <span class="status-dot" id="api-status-dot" aria-hidden="true"></span>
+          <span id="api-status-text">Week 1 • Day 4 Full-Stack</span>
         </div>
         <p class="footer-note">Full Stack CRUD Project</p>
       </div>
@@ -155,7 +155,7 @@
           <article class="stat-card">
             <div class="stat-info">
               <span class="stat-label">Total Tasks</span>
-              <strong class="stat-value" id="total-tasks-count">4</strong>
+              <strong class="stat-value" id="total-tasks-count">0</strong>
               <span class="stat-meta">All tasks in workspace</span>
             </div>
             <div class="stat-icon stat-icon-total" aria-hidden="true">
@@ -171,7 +171,7 @@
           <article class="stat-card">
             <div class="stat-info">
               <span class="stat-label">Pending Tasks</span>
-              <strong class="stat-value" id="pending-tasks-count">2</strong>
+              <strong class="stat-value" id="pending-tasks-count">0</strong>
               <span class="stat-meta">Needs your attention</span>
             </div>
             <div class="stat-icon stat-icon-pending" aria-hidden="true">
@@ -185,7 +185,7 @@
           <article class="stat-card">
             <div class="stat-info">
               <span class="stat-label">Completed Tasks</span>
-              <strong class="stat-value" id="completed-tasks-count">2</strong>
+              <strong class="stat-value" id="completed-tasks-count">0</strong>
               <span class="stat-meta">Finished successfully</span>
             </div>
             <div class="stat-icon stat-icon-completed" aria-hidden="true">
@@ -204,7 +204,7 @@
             <div class="panel-header">
               <div>
                 <h2 class="panel-title" id="tasks-heading">Your Tasks</h2>
-                <p class="panel-subtitle">Manage, search, and filter tasks live (MongoDB persistence arrives on Day 4).</p>
+                <p class="panel-subtitle">Connected live to your Express REST API and MongoDB database.</p>
               </div>
               <span class="result-pill" id="result-count">0 tasks</span>
             </div>
@@ -235,11 +235,29 @@
               </div>
             </div>
 
-            <!-- Loading State (Hidden by default; shown during API calls on Day 4) -->
+            <!-- Loading State (Shown during API requests) -->
             <div class="state-card" id="loading-state" hidden aria-live="polite">
               <div class="spinner" aria-hidden="true"></div>
               <h3 class="state-title">Loading tasks...</h3>
-              <p class="state-text">Fetching the latest tasks from the server.</p>
+              <p class="state-text">Fetching the latest tasks from MongoDB.</p>
+            </div>
+
+            <!-- Error State (Shown if backend API cannot be reached) -->
+            <div class="state-card" id="error-state" hidden role="alert">
+              <div class="error-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              </div>
+              <h3 class="state-title">Could not load tasks</h3>
+              <p class="state-text" id="error-state-text">
+                Make sure the backend server is running at http://localhost:5000 (npm run dev).
+              </p>
+              <button type="button" id="retry-load-btn" class="btn btn-outline btn-sm">
+                Retry Connection
+              </button>
             </div>
 
             <!-- Empty State (Shown dynamically when no tasks match) -->
