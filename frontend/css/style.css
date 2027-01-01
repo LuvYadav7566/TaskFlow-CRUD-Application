@@ -376,6 +376,7 @@ button {
 .main-content {
   width: 100%;
   max-width: 1300px;
+  min-width: 0;
   margin: 0 auto;
   padding: 32px;
 }
@@ -591,6 +592,7 @@ button {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 24px;
+  min-width: 0;
   box-shadow: var(--shadow-xs);
 }
 
@@ -659,7 +661,7 @@ button {
   pointer-events: none;
 }
 
-.search-input {
+.form-control.search-input {
   padding-left: 38px;
 }
 
@@ -1086,7 +1088,7 @@ button {
    -------------------------------------------------------------------------- */
 @media (max-width: 1180px) {
   .workspace-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .form-panel {

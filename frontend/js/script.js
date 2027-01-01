@@ -46,6 +46,7 @@ const statusFilter = document.getElementById("status-filter");
 const sidebarToggle = document.getElementById("sidebar-toggle");
 const navLinks = document.querySelectorAll(".nav-link");
 const addTaskHeaderBtn = document.getElementById("add-task-btn");
+const mobileAddTaskBtn = document.getElementById("mobile-add-task-btn");
 
 const formPanelEl = document.getElementById("task-form-section");
 const taskForm = document.getElementById("task-form");
@@ -717,6 +718,13 @@ addTaskHeaderBtn.addEventListener("click", () => {
   resetFormToCreateMode();
   window.setTimeout(() => titleInput.focus(), 150);
 });
+
+if (mobileAddTaskBtn) {
+  mobileAddTaskBtn.addEventListener("click", () => {
+    resetFormToCreateMode();
+    window.setTimeout(() => titleInput.focus(), 150);
+  });
+}
 
 // Delete confirmation modal events
 cancelDeleteBtn.addEventListener("click", closeDeleteModal);

@@ -1,38 +1,234 @@
 # TaskFlow – Full Stack Task Management Application
 
-A clean, beginner-friendly Task Management System built with HTML5, CSS3, Vanilla JavaScript, Node.js, Express.js, and MongoDB Atlas (Mongoose ODM).
+A clean, beginner-friendly **Full Stack CRUD Task Management System** built during Week 1 of my software engineering internship. TaskFlow lets users create, view, edit, complete, search, filter, and delete tasks stored persistently in **MongoDB** through a structured **Node.js + Express.js REST API**.
 
-## Current Progress (Week 1 Roadmap)
+---
 
-- [x] **Day 1:** Project initialization, folder structure, and responsive dashboard UI (HTML + CSS)
-- [x] **Day 2:** Frontend task management functionality (Vanilla JavaScript) + minimal light UI refresh
-- [x] **Day 3:** Backend Express REST API and MongoDB Atlas integration
-- [x] **Day 4:** Full-stack Fetch API integration
-- [ ] **Day 5:** Testing, bug fixes, screenshots, and final documentation
+## Screenshots
+
+### Desktop Dashboard
+![TaskFlow Desktop Dashboard](screenshots/desktop-dashboard.png)
+
+### Mobile Responsive Layout
+![TaskFlow Mobile Dashboard](screenshots/mobile-dashboard.png)
+
+---
+
+## Features
+
+- **Minimal Light Dashboard UI** – Warm paper neutrals with a muted pine accent for a calm, readable, distraction-free workspace.
+- **Live Summary Counters** – Real-time **Total**, **Pending**, and **Completed** task counts in both the summary cards and sidebar navigation badges.
+- **Full Database CRUD** – Create, Read, Update, Toggle Status (`Pending` ↔ `Completed`), and Delete tasks persisted in MongoDB.
+- **Search & Status Filtering** – Instant keyword search across task titles and descriptions plus status filtering via dropdown or sidebar links.
+- **Form Validation & Safety** – Inline client-side and server-side validation, HTML escaping against XSS, and a delete confirmation modal before removing any task.
+- **Loading, Empty & Error States** – Spinner during API calls, contextual empty state with **Clear Filters**, offline error panel with **Retry Connection**, disabled button states to prevent duplicate requests, and toast notifications.
+- **Responsive Design** – Clean layout across desktop, tablet, and mobile screens with a collapsible sidebar drawer.
+
+---
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | HTML5, CSS3 (pure CSS, CSS Grid/Flexbox, custom properties), Vanilla JavaScript (Fetch API) |
+| **Backend** | Node.js, Express.js, Express Router, CORS, dotenv |
+| **Database** | MongoDB (Local or MongoDB Atlas) with Mongoose ODM |
+| **Version Control** | Git & GitHub |
+
+---
 
 ## Folder Structure
 
 ```text
 TaskFlow/
 ├── frontend/
-│   ├── index.html
+│   ├── index.html              # Semantic dashboard layout & modals
 │   ├── css/
-│   │   └── style.css
+│   │   └── style.css           # Minimal light theme & responsive rules
 │   └── js/
-│       └── script.js
+│       └── script.js           # Fetch API integration & UI interactions
+│
 ├── backend/
 │   ├── config/
+│   │   └── db.js               # MongoDB connection setup
 │   ├── controllers/
+│   │   └── taskController.js   # CRUD logic & input validation
 │   ├── models/
+│   │   └── Task.js             # Mongoose schema & model
 │   ├── routes/
+│   │   └── taskRoutes.js       # Express Router endpoints
 │   ├── middleware/
-│   └── .env.example
-├── .gitignore
+│   │   └── errorMiddleware.js  # 404 & global JSON error handler
+│   ├── server.js               # Express app entry point
+│   ├── .env.example            # Safe environment variable template
+│   └── package.json            # Dependencies & npm scripts
+│
+├── screenshots/
+│   ├── desktop-dashboard.png
+│   └── mobile-dashboard.png
+│
+├── .gitignore                  # Ignores node_modules, .env, logs, IDE files
 └── README.md
 ```
 
-## Day 1 Preview
+---
 
-Open `frontend/index.html` in your web browser (or use the Live Server extension in VS Code) to preview the dashboard layout.
+## Installation & Setup
 
-*(Full installation steps, API documentation, and screenshots will be completed on Day 5.)*
+### Prerequisites
+- [Node.js](https://nodejs.org/) (v18+ recommended)
+- MongoDB Community Server (local) **or** a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
+- Git
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/LuvYadav7566/TaskFlow-CRUD-Application.git
+cd TaskFlow-CRUD-Application
+```
+
+### 2. Install backend dependencies
+```bash
+cd backend
+npm install
+```
+
+### 3. Configure environment variables
+Copy `.env.example` to `.env` inside the `backend/` folder:
+
+```bash
+# Windows (PowerShell)
+copy .env.example .env
+
+# macOS / Linux
+cp .env.example .env
+```
+
+Edit `backend/.env` and set your MongoDB connection string:
+
+```env
+PORT=5000
+NODE_ENV=development
+
+# Option A: Local MongoDB
+MONGODB_URI=mongodb://127.0.0.1:27017/taskflow
+
+# Option B: MongoDB Atlas (replace with your own credentials)
+# MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/taskflow?retryWrites=true&w=majority
+```
+
+> **Security Note:** Never commit `backend/.env`, database passwords, or `node_modules/` to GitHub. Both are already excluded in `.gitignore`.
+
+### 4. Start the backend server
+```bash
+cd backend
+npm run dev
+```
+
+You should see:
+```text
+[DB] MongoDB connected: 127.0.0.1
+[Server] TaskFlow API running in development mode on http://localhost:5000
+```
+
+### 5. Open the frontend
+Open `frontend/index.html` in your browser or launch it with the **VS Code Live Server** extension (`Right-click index.html → Open with Live Server`).
+
+---
+
+## Task Data Model
+
+Each task document stored in MongoDB (`taskflow` → `tasks`) follows this Mongoose schema:
+
+| Field | Type | Rules / Default |
+|---|---|---|
+| `_id` | `ObjectId` | Auto-generated by MongoDB |
+| `title` | `String` | Required, trimmed, 3–100 characters |
+| `description` | `String` | Optional, trimmed, max 500 characters, default `""` |
+| `priority` | `String` | Enum: `"Low"`, `"Medium"`, `"High"` (default `"Medium"`) |
+| `status` | `String` | Enum: `"Pending"`, `"Completed"` (default `"Pending"`) |
+| `dueDate` | `Date` | Optional (default `null`) |
+| `createdAt` | `Date` | Auto-managed via Mongoose `timestamps: true` |
+| `updatedAt` | `Date` | Auto-managed via Mongoose `timestamps: true` |
+
+---
+
+## REST API Documentation
+
+Base URL: `http://localhost:5000`
+
+| Method | Endpoint | Description | Success Status |
+|---|---|---|---|
+| `GET` | `/` | Health check & endpoint list | `200 OK` |
+| `GET` | `/api/tasks` | Get all tasks (supports `?status=` and `?search=`) | `200 OK` |
+| `GET` | `/api/tasks/:id` | Get a single task by ID | `200 OK` |
+| `POST` | `/api/tasks` | Create a new task | `201 Created` |
+| `PUT` | `/api/tasks/:id` | Update task fields or toggle status | `200 OK` |
+| `DELETE` | `/api/tasks/:id` | Delete a task by ID | `200 OK` |
+
+### Example Request (`POST /api/tasks`)
+```json
+{
+  "title": "Build Express REST API endpoints",
+  "description": "Implement GET, POST, PUT, and DELETE routes with Mongoose validation.",
+  "priority": "High",
+  "status": "Pending",
+  "dueDate": "2027-01-04"
+}
+```
+
+### Example Response (`201 Created`)
+```json
+{
+  "success": true,
+  "message": "Task created successfully.",
+  "data": {
+    "_id": "6b372dd9fb9c20b47c1c22e3",
+    "title": "Build Express REST API endpoints",
+    "description": "Implement GET, POST, PUT, and DELETE routes with Mongoose validation.",
+    "priority": "High",
+    "status": "Pending",
+    "dueDate": "2027-01-04T00:00:00.000Z",
+    "createdAt": "2027-01-01T04:38:00.000Z",
+    "updatedAt": "2027-01-01T04:38:00.000Z"
+  }
+}
+```
+
+### Error Status Codes
+- `400 Bad Request` – Missing/invalid fields, malformed JSON, or invalid MongoDB ObjectId.
+- `404 Not Found` – Unknown route or valid ObjectId that does not exist in MongoDB.
+- `500 Internal Server Error` – Unexpected server error (stack trace shown only in `development`).
+
+---
+
+## Testing Checklist (All Verified)
+
+- [x] Create a new task (`POST /api/tasks` → `201`)
+- [x] Display all tasks (`GET /api/tasks` → `200`)
+- [x] Edit task title and description (`PUT /api/tasks/:id` → `200`)
+- [x] Change status from Pending to Completed (`PUT /api/tasks/:id` → `200`)
+- [x] Delete a task (`DELETE /api/tasks/:id` → `200`, follow-up `GET` → `404`)
+- [x] Search for a task (UI search & `?search=` query)
+- [x] Filter tasks by status (UI dropdown, sidebar & `?status=` query)
+- [x] Submit an empty form (blocked with inline error & `400`)
+- [x] Enter an invalid task ID (`400 Invalid task ID format.` / `404 Task not found.`)
+- [x] Restart the server and verify MongoDB data persists
+
+---
+
+## Week 1 Development Roadmap
+
+- [x] **Day 1:** Project initialization, folder structure, and dashboard UI (HTML + CSS)
+- [x] **Day 2:** Frontend task management functionality (Vanilla JavaScript) & minimal light UI redesign
+- [x] **Day 3:** Backend Express REST API and MongoDB integration
+- [x] **Day 4:** Full-stack Fetch API integration, loading/error states & live CRUD verification
+- [x] **Day 5:** Testing, visual bug fixes (search icon spacing & mobile overflow), screenshots, and documentation
+
+---
+
+## Future Improvements
+
+- User authentication (JWT + bcrypt) so each user manages their own private tasks.
+- Pagination and sorting options (by due date or priority).
+- Due-date reminders and overdue task badges.
+- Deployment to Render/Railway (backend), MongoDB Atlas (cloud DB), and Netlify/Vercel (frontend).
