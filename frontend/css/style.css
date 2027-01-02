@@ -1,75 +1,55 @@
 /* ==========================================================================
-   TaskFlow - Minimal Light Professional Dashboard Stylesheet
-   Pure CSS3 (Warm Paper Neutrals + Muted Pine Accent, No Frameworks)
+   TaskFlow - Simple, Minimal, Genuine Professional Stylesheet
+   Neutral Monochrome Palette (White, Hairline Grays, Charcoal Ink)
    ========================================================================== */
 
-/* 1. Design Tokens (CSS Custom Properties)
+/* 1. Design Tokens
    -------------------------------------------------------------------------- */
 :root {
-  /* Primary Brand Accent - Muted Pine / Forest Teal */
-  --primary: #1f5f5b;
-  --primary-hover: #174946;
-  --primary-soft: #e9f2f1;
-  --primary-border: #c4d9d6;
+  /* Single restrained primary accent (ink black) */
+  --accent: #171717;
+  --accent-hover: #333333;
+  --accent-soft: #f5f5f5;
 
-  /* Minimal Light Surfaces */
-  --bg-page: #f6f5f1;
+  /* Clean Neutral Surfaces */
+  --bg-page: #fafafa;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f0eb;
-  --bg-sidebar: #fbfbf9;
-  --bg-sidebar-hover: #f1f0ea;
-  --bg-sidebar-active: #e9f2f1;
+  --bg-subtle: #f5f5f5;
+  --bg-sidebar: #ffffff;
 
-  /* Human-Readable Charcoal Inks */
-  --text-main: #222426;
-  --text-secondary: #52565b;
-  --text-muted: #7a7e84;
+  /* Typography Ink */
+  --text-main: #171717;
+  --text-secondary: #525252;
+  --text-muted: #737373;
 
-  /* Hairline Warm Borders */
-  --border: #e4e2da;
-  --border-strong: #cfccc2;
+  /* Hairline Borders */
+  --border: #e5e5e5;
+  --border-strong: #d4d4d4;
 
-  /* Restrained Earthy Semantic Colors */
-  --success: #246346;
-  --success-bg: #e9f4ee;
-  --success-text: #246346;
+  /* Minimal Status Dots (only used subtly) */
+  --dot-success: #16a34a;
+  --dot-warning: #d97706;
+  --dot-danger: #dc2626;
+  --dot-neutral: #a3a3a3;
 
-  --warning: #8f6014;
-  --warning-bg: #f8f1df;
-  --warning-text: #7e5411;
-
-  --danger: #b03a32;
-  --danger-hover: #8f2d27;
-  --danger-bg: #faeeec;
-  --danger-border: #e8c7c4;
-  --danger-text: #96312a;
-
-  --low-bg: #edf3f1;
-  --low-text: #3d6258;
-  --low-dot: #628c80;
-
-  --medium-bg: #faf3e3;
-  --medium-text: #855712;
-  --medium-dot: #c48824;
-
-  --high-bg: #faeeec;
-  --high-text: #96312a;
-  --high-dot: #c14a40;
+  /* Destructive Action (quiet until hovered) */
+  --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
 
   /* Layout & Shape */
-  --sidebar-width: 248px;
-  --radius-sm: 7px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --sidebar-width: 236px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
   --radius-pill: 999px;
 
-  /* Soft Paper Shadows (No Heavy Glows) */
-  --shadow-xs: 0 1px 2px rgba(34, 36, 38, 0.04);
-  --shadow-sm: 0 4px 14px rgba(34, 36, 38, 0.06);
-  --shadow-md: 0 14px 34px rgba(34, 36, 38, 0.12);
+  /* Almost-flat Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
 
-  /* Smooth Motion */
-  --transition: 0.18s ease;
+  --transition: 0.15s ease;
 }
 
 /* 2. Reset & Base Typography
@@ -91,6 +71,7 @@ body {
     "Helvetica Neue", sans-serif;
   background-color: var(--bg-page);
   color: var(--text-main);
+  font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -138,43 +119,47 @@ button {
   min-height: 100vh;
 }
 
-/* 4. Minimal Light Sidebar Navigation
+/* 4. Simple Clean Sidebar
    -------------------------------------------------------------------------- */
 .sidebar {
   width: var(--sidebar-width);
   background-color: var(--bg-sidebar);
   border-right: 1px solid var(--border);
-  color: var(--text-secondary);
   display: flex;
   flex-direction: column;
-  padding: 24px 16px;
+  padding: 20px 14px;
   position: fixed;
   top: 0;
   left: 0;
   bottom: 0;
   z-index: 40;
-  transition: transform 0.24s ease;
+  transition: transform 0.22s ease;
 }
 
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 0 8px 22px;
+  gap: 10px;
+  padding: 2px 8px 18px;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 
 .brand-logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background-color: var(--primary);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.brand-logo svg {
+  width: 16px;
+  height: 16px;
 }
 
 .brand-text {
@@ -184,14 +169,14 @@ button {
 }
 
 .brand-name {
-  font-size: 1.08rem;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--text-main);
   letter-spacing: -0.02em;
 }
 
 .brand-tagline {
-  font-size: 0.74rem;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -205,7 +190,7 @@ button {
 }
 
 .sidebar-close-btn:hover {
-  background-color: var(--bg-sidebar-hover);
+  background-color: var(--bg-subtle);
   color: var(--text-main);
 }
 
@@ -214,88 +199,86 @@ button {
 }
 
 .nav-group-label {
-  font-size: 0.6875rem;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
-  padding: 0 12px;
-  margin: 0 0 8px;
+  padding: 0 10px;
+  margin: 0 0 6px;
 }
 
 .nav-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  margin-bottom: 24px;
+  gap: 2px;
+  margin-bottom: 22px;
 }
 
 .nav-link {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 9px 12px;
+  gap: 10px;
+  padding: 8px 10px;
   border-radius: var(--radius-sm);
-  font-size: 0.9rem;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--text-secondary);
-  border: 1px solid transparent;
-  transition: background-color var(--transition), color var(--transition),
-    border-color var(--transition);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.nav-link svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .nav-link:hover {
-  background-color: var(--bg-sidebar-hover);
+  background-color: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+.nav-link:hover svg {
   color: var(--text-main);
 }
 
 .nav-link.active {
-  background-color: var(--bg-sidebar-active);
-  color: var(--primary);
-  border-color: var(--primary-border);
+  background-color: var(--bg-subtle);
+  color: var(--text-main);
   font-weight: 600;
 }
 
-.nav-badge {
+.nav-link.active svg {
+  color: var(--text-main);
+}
+
+.nav-badge,
+.nav-badge-pending,
+.nav-badge-completed {
   margin-left: auto;
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background-color: var(--bg-subtle);
-  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  padding: 0 4px;
 }
 
 .nav-link.active .nav-badge {
-  background-color: #ffffff;
-  color: var(--primary);
-}
-
-.nav-badge-pending {
-  background-color: var(--warning-bg);
-  color: var(--warning-text);
-}
-
-.nav-badge-completed {
-  background-color: var(--success-bg);
-  color: var(--success-text);
+  color: var(--text-main);
 }
 
 .sidebar-footer {
-  padding-top: 16px;
+  padding: 14px 8px 0;
   border-top: 1px solid var(--border);
 }
 
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: var(--radius-pill);
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border);
-  font-size: 0.74rem;
+  gap: 7px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -304,17 +287,17 @@ button {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: var(--success);
+  background-color: var(--dot-success);
+  flex-shrink: 0;
 }
 
 .status-dot.is-offline {
-  background-color: var(--danger);
+  background-color: var(--dot-danger);
 }
 
 .footer-note {
-  margin-top: 8px;
-  padding-left: 4px;
-  font-size: 0.74rem;
+  margin-top: 4px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -322,7 +305,7 @@ button {
   display: none;
   position: fixed;
   inset: 0;
-  background-color: rgba(34, 36, 38, 0.3);
+  background-color: rgba(0, 0, 0, 0.25);
   z-index: 30;
   cursor: pointer;
 }
@@ -353,8 +336,8 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   color: var(--text-main);
@@ -367,113 +350,111 @@ button {
 }
 
 .mobile-brand {
-  font-size: 1.02rem;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-main);
 }
 
 .main-content {
   width: 100%;
-  max-width: 1300px;
+  max-width: 1220px;
   min-width: 0;
   margin: 0 auto;
-  padding: 32px;
+  padding: 36px 32px 48px;
 }
 
 /* 6. Page Header
    -------------------------------------------------------------------------- */
 .page-header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
   flex-wrap: wrap;
 }
 
 .page-title {
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--text-main);
+  line-height: 1.25;
 }
 
 .page-subtitle {
-  margin-top: 3px;
-  font-size: 0.93rem;
+  margin-top: 4px;
+  font-size: 13.5px;
   color: var(--text-secondary);
 }
 
-/* 7. Buttons
+/* 7. Minimal Buttons
    -------------------------------------------------------------------------- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 9px 17px;
-  font-size: 0.885rem;
-  font-weight: 600;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   transition: background-color var(--transition), border-color var(--transition),
-    color var(--transition), transform var(--transition);
+    color var(--transition);
   white-space: nowrap;
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.btn:active {
-  transform: translateY(1px);
-}
-
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
-  transform: none;
 }
 
 .btn-sm {
-  padding: 6px 12px;
-  font-size: 0.8rem;
+  padding: 5px 10px;
+  font-size: 12.5px;
 }
 
 .btn-block {
   width: 100%;
+  padding: 9px 14px;
 }
 
 .btn-primary {
-  background-color: var(--primary);
+  background-color: var(--accent);
   color: #ffffff;
 }
 
-.btn-primary:hover {
-  background-color: var(--primary-hover);
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
 }
 
 .btn-soft {
-  background-color: var(--primary-soft);
-  border-color: var(--primary-border);
-  color: var(--primary);
+  background-color: var(--bg-subtle);
+  border-color: var(--border);
+  color: var(--text-main);
 }
 
-.btn-soft:hover {
-  background-color: #dceae8;
+.btn-soft:hover:not(:disabled) {
+  background-color: #ebebeb;
+  border-color: var(--border-strong);
 }
 
 .btn-outline {
   background-color: var(--bg-surface);
-  border-color: var(--border-strong);
+  border-color: var(--border);
   color: var(--text-secondary);
 }
 
-.btn-outline:hover {
+.btn-outline:hover:not(:disabled) {
   background-color: var(--bg-subtle);
-  border-color: #b7b3a8;
+  border-color: var(--border-strong);
   color: var(--text-main);
 }
 
@@ -482,46 +463,41 @@ button {
   color: #ffffff;
 }
 
-.btn-danger:hover {
+.btn-danger:hover:not(:disabled) {
   background-color: var(--danger-hover);
 }
 
 .btn-danger-outline {
   background-color: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background-color: var(--danger-soft);
   border-color: var(--danger-border);
-  color: var(--danger-text);
+  color: var(--danger);
 }
 
-.btn-danger-outline:hover {
-  background-color: var(--danger-bg);
-  border-color: #d9a6a1;
-}
-
-/* 8. Summary Stats Grid
+/* 8. Minimal Stats Strip
    -------------------------------------------------------------------------- */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 26px;
+  gap: 14px;
+  margin-bottom: 24px;
 }
 
 .stat-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 20px 22px;
+  padding: 18px 20px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   box-shadow: var(--shadow-xs);
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-
-.stat-card:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
 }
 
 .stat-info {
@@ -530,60 +506,46 @@ button {
 }
 
 .stat-label {
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
 .stat-value {
-  font-size: 1.95rem;
-  font-weight: 700;
+  font-size: 28px;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.03em;
   color: var(--text-main);
-  margin: 4px 0 2px;
+  margin: 6px 0 2px;
 }
 
 .stat-meta {
-  font-size: 0.78rem;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
+/* Quiet monochrome icons — no colorful boxes */
 .stat-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+  color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid transparent;
+  margin-top: 2px;
 }
 
-.stat-icon-total {
-  background-color: var(--primary-soft);
-  border-color: var(--primary-border);
-  color: var(--primary);
-}
-
-.stat-icon-pending {
-  background-color: var(--warning-bg);
-  border-color: #ebdcb7;
-  color: var(--warning);
-}
-
-.stat-icon-completed {
-  background-color: var(--success-bg);
-  border-color: #c5e1d1;
-  color: var(--success);
+.stat-icon svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* 9. Two-Column Workspace Grid
    -------------------------------------------------------------------------- */
 .workspace-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
-  gap: 22px;
+  grid-template-columns: minmax(0, 1.65fr) minmax(310px, 1fr);
+  gap: 20px;
   align-items: start;
 }
 
@@ -591,7 +553,7 @@ button {
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 24px;
+  padding: 22px;
   min-width: 0;
   box-shadow: var(--shadow-xs);
 }
@@ -599,12 +561,10 @@ button {
 .form-panel {
   position: sticky;
   top: 24px;
-  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .form-panel.is-editing {
-  border-color: var(--primary-border);
-  box-shadow: 0 0 0 3px rgba(31, 95, 91, 0.08);
+  border-color: var(--text-main);
 }
 
 .panel-header {
@@ -612,99 +572,87 @@ button {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .panel-title {
-  font-size: 1.12rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--text-main);
 }
 
 .panel-subtitle {
   margin-top: 2px;
-  font-size: 0.83rem;
+  font-size: 12.5px;
   color: var(--text-muted);
 }
 
 .result-pill {
-  font-size: 0.76rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
   white-space: nowrap;
+  padding-top: 2px;
 }
 
-/* 10. Toolbar (Search + Filter)
+/* 10. Search & Filter Toolbar
    -------------------------------------------------------------------------- */
 .toolbar {
   display: flex;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .search-field {
   position: relative;
   flex: 1;
+  min-width: 0;
 }
 
 .search-icon {
   position: absolute;
-  left: 12px;
+  left: 11px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-muted);
   pointer-events: none;
+  width: 15px;
+  height: 15px;
 }
 
 .form-control.search-input {
-  padding-left: 38px;
+  padding-left: 34px;
 }
 
 .filter-field {
-  width: 164px;
+  width: 148px;
   flex-shrink: 0;
 }
 
-/* 11. Form Elements & Validation Styles
+/* 11. Form Controls
    -------------------------------------------------------------------------- */
 .task-form {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 14px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.form-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.char-count {
-  font-size: 0.73rem;
-  color: var(--text-muted);
+  gap: 5px;
 }
 
 .form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .form-label {
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--text-main);
 }
 
@@ -714,45 +662,44 @@ button {
 
 .form-control {
   width: 100%;
-  padding: 9px 12px;
-  font-size: 0.89rem;
+  padding: 8px 11px;
+  font-size: 13.5px;
   color: var(--text-main);
   background-color: var(--bg-surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  transition: border-color var(--transition), box-shadow var(--transition),
-    background-color var(--transition);
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .form-control::placeholder {
-  color: #9a9da3;
+  color: #a3a3a3;
 }
 
 .form-control:hover {
-  border-color: #b7b3a8;
+  border-color: #a3a3a3;
 }
 
 .form-control:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(31, 95, 91, 0.14);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(23, 23, 23, 0.08);
 }
 
 .form-control.is-invalid {
   border-color: var(--danger);
-  box-shadow: 0 0 0 3px rgba(176, 58, 50, 0.12);
+  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.1);
 }
 
 .form-textarea {
   resize: vertical;
-  min-height: 92px;
+  min-height: 86px;
 }
 
 .error-message {
-  font-size: 0.77rem;
+  font-size: 12px;
   font-weight: 500;
-  color: var(--danger-text);
-  min-height: 15px;
+  color: var(--danger);
+  min-height: 14px;
 }
 
 .form-actions {
@@ -762,33 +709,31 @@ button {
   margin-top: 2px;
 }
 
-/* 12. Task Cards List
+/* 12. Simple Clean Task Cards
    -------------------------------------------------------------------------- */
 .task-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .task-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 18px 20px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  transition: border-color var(--transition), box-shadow var(--transition),
-    background-color var(--transition);
+  gap: 10px;
+  transition: border-color var(--transition), background-color var(--transition);
 }
 
 .task-card:hover {
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
 }
 
 .task-card.is-completed {
-  background-color: #faf9f6;
+  background-color: #fafafa;
 }
 
 .task-card.is-completed .task-title {
@@ -807,82 +752,80 @@ button {
 .task-badges {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
+/* Restrained minimal badges — neutral surface, tiny dot only */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
-  font-size: 0.74rem;
-  font-weight: 600;
-  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: transparent;
+  padding: 0;
 }
 
 .badge-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-}
-
-.priority-high {
-  background-color: var(--high-bg);
-  color: var(--high-text);
+  flex-shrink: 0;
 }
 
 .priority-high .badge-dot {
-  background-color: var(--high-dot);
-}
-
-.priority-medium {
-  background-color: var(--medium-bg);
-  color: var(--medium-text);
+  background-color: var(--dot-danger);
 }
 
 .priority-medium .badge-dot {
-  background-color: var(--medium-dot);
-}
-
-.priority-low {
-  background-color: var(--low-bg);
-  color: var(--low-text);
+  background-color: var(--dot-warning);
 }
 
 .priority-low .badge-dot {
-  background-color: var(--low-dot);
+  background-color: var(--dot-neutral);
 }
 
-.status-pending {
-  background-color: var(--warning-bg);
-  color: var(--warning-text);
+.status-pending,
+.status-completed {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 11.5px;
 }
 
 .status-completed {
-  background-color: var(--success-bg);
-  color: var(--success-text);
+  color: #166534;
+  background-color: #f0fdf4;
+  border-color: #dcfce7;
 }
 
 .task-due {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.77rem;
-  font-weight: 500;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
+.task-due svg {
+  width: 13px;
+  height: 13px;
+}
+
 .task-title {
-  font-size: 1rem;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--text-main);
   letter-spacing: -0.01em;
 }
 
 .task-description {
-  margin-top: 4px;
-  font-size: 0.875rem;
+  margin-top: 3px;
+  font-size: 13px;
   color: var(--text-secondary);
   white-space: pre-line;
 }
@@ -897,68 +840,63 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  border-top: 1px solid #f0f0f0;
   flex-wrap: wrap;
 }
 
 .task-created {
-  font-size: 0.75rem;
+  font-size: 11.5px;
   color: var(--text-muted);
 }
 
 .task-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
-/* 13. Loading & Empty States
+/* 13. Loading, Error & Empty States
    -------------------------------------------------------------------------- */
 .state-card {
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-md);
   background-color: var(--bg-page);
-  padding: 40px 24px;
+  padding: 40px 20px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
-.empty-icon {
-  width: 52px;
-  height: 52px;
+.empty-icon,
+.error-icon {
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background-color: var(--primary-soft);
-  border: 1px solid var(--primary-border);
-  color: var(--primary);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .error-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background-color: var(--danger-bg);
-  border: 1px solid var(--danger-border);
   color: var(--danger);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  border-color: var(--danger-border);
+  background-color: var(--danger-soft);
 }
 
 .spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid var(--border);
-  border-top-color: var(--primary);
+  width: 26px;
+  height: 26px;
+  border: 2.5px solid var(--border);
+  border-top-color: var(--accent);
   border-radius: 50%;
-  animation: spin 0.75s linear infinite;
+  animation: spin 0.7s linear infinite;
 }
 
 @keyframes spin {
@@ -968,19 +906,19 @@ button {
 }
 
 .state-title {
-  font-size: 0.98rem;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-main);
 }
 
 .state-text {
-  font-size: 0.86rem;
+  font-size: 13px;
   color: var(--text-muted);
-  max-width: 360px;
+  max-width: 340px;
 }
 
 .state-card .btn {
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 /* 14. Confirmation Modal
@@ -988,7 +926,7 @@ button {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(34, 36, 38, 0.38);
+  background-color: rgba(0, 0, 0, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1000,46 +938,46 @@ button {
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 28px 24px 24px;
+  padding: 24px;
   width: 100%;
-  max-width: 410px;
+  max-width: 390px;
   text-align: center;
   box-shadow: var(--shadow-md);
 }
 
 .modal-icon {
-  width: 48px;
-  height: 48px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background-color: var(--danger-bg);
+  background-color: var(--danger-soft);
   border: 1px solid var(--danger-border);
   color: var(--danger);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .modal-title {
-  font-size: 1.12rem;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--text-main);
 }
 
 .modal-text {
-  margin-top: 8px;
-  font-size: 0.89rem;
+  margin-top: 6px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
 .modal-actions {
-  margin-top: 22px;
+  margin-top: 20px;
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 
-/* 15. Minimal Light Toast Notifications
+/* 15. Minimal Toast Notifications
    -------------------------------------------------------------------------- */
 .toast-container {
   position: fixed;
@@ -1047,36 +985,34 @@ button {
   bottom: 20px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   z-index: 70;
-  max-width: 360px;
+  max-width: 340px;
 }
 
 .toast {
-  background-color: var(--bg-surface);
-  color: var(--text-main);
-  padding: 12px 16px;
+  background-color: var(--accent);
+  color: #ffffff;
+  padding: 10px 14px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--primary);
-  font-size: 0.865rem;
+  font-size: 13px;
   font-weight: 500;
   box-shadow: var(--shadow-md);
-  animation: toastSlideIn 0.22s ease;
+  animation: toastSlideIn 0.18s ease;
 }
 
 .toast-success {
-  border-left-color: var(--success);
+  background-color: var(--accent);
 }
 
 .toast-error {
-  border-left-color: var(--danger);
+  background-color: var(--danger);
 }
 
 @keyframes toastSlideIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -1086,7 +1022,7 @@ button {
 
 /* 16. Responsive Breakpoints
    -------------------------------------------------------------------------- */
-@media (max-width: 1180px) {
+@media (max-width: 1120px) {
   .workspace-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1124,20 +1060,20 @@ button {
   }
 
   .main-content {
-    padding: 20px 16px 32px;
+    padding: 20px 16px 36px;
   }
 
   .stats-grid {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 10px;
   }
 
   .page-header {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   .page-title {
-    font-size: 1.48rem;
+    font-size: 21px;
   }
 
   .toolbar {
